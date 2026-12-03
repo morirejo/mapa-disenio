@@ -30,11 +30,11 @@ public class FrmEstadoDetalle extends JFrame {
     private JPanel pnlBarraAccionesDerecha;
     private String seccionActual = "Información";
 
-    // Paleta exacta del storyboard
-    private final Color COLOR_BARRA_VERDE = new Color(40, 97, 50);
-    private final Color COLOR_MENU_LATERAL = new Color(186, 134, 78);
-    private final Color COLOR_FONDO_DURAZNO = new Color(245, 199, 148);
-    private final Color COLOR_TARJETA = new Color(250, 214, 173);
+    // Paleta tomada del diseño de Figma (ver clase Estilos)
+    private final Color COLOR_BARRA_VERDE = Estilos.VERDE_BARRA;
+    private final Color COLOR_MENU_LATERAL = Estilos.MENU_LATERAL;
+    private final Color COLOR_FONDO_DURAZNO = Estilos.DURAZNO;
+    private final Color COLOR_TARJETA = Estilos.DURAZNO_OSCURO;
 
     public FrmEstadoDetalle() {
         this.mediator = ControladorMediator.getInstancia();
@@ -62,7 +62,7 @@ public class FrmEstadoDetalle extends JFrame {
         pnlSuperior.setBorder(new EmptyBorder(10, 20, 10, 20));
 
         JLabel lblBrand = new JLabel("Conociendo México");
-        lblBrand.setFont(new Font("SansSerif", Font.ITALIC | Font.BOLD, 16));
+        lblBrand.setFont(Estilos.fuenteManuscrita(17));
         lblBrand.setForeground(Color.WHITE);
 
         pnlSuperior.add(lblBrand, BorderLayout.WEST);
@@ -127,6 +127,9 @@ public class FrmEstadoDetalle extends JFrame {
         scroll.setBorder(null);
         scroll.getViewport().setBackground(COLOR_FONDO_DURAZNO);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
+        scroll.getVerticalScrollBar().setUI(crearEstiloBarraDesplazamiento());
+        scroll.getVerticalScrollBar().setPreferredSize(new Dimension(16, 0));
+        scroll.getHorizontalScrollBar().setPreferredSize(new Dimension(0, 0));
 
         pnlBarraAccionesDerecha = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         pnlBarraAccionesDerecha.setOpaque(false);
@@ -134,6 +137,38 @@ public class FrmEstadoDetalle extends JFrame {
         pnlDerecho.add(scroll, BorderLayout.CENTER);
         pnlDerecho.add(pnlBarraAccionesDerecha, BorderLayout.SOUTH);
         pnlPrincipal.add(pnlDerecho, BorderLayout.CENTER);
+    }
+
+    /**
+     * Crea el estilo de la barra de desplazamiento: riel durazno oscuro y
+     * control naranja, como en el diseño de Figma.
+     *
+     * @return interfaz visual para la barra vertical
+     */
+    private javax.swing.plaf.basic.BasicScrollBarUI crearEstiloBarraDesplazamiento() {
+        return new javax.swing.plaf.basic.BasicScrollBarUI() {
+            @Override
+            protected void configureScrollBarColors() {
+                thumbColor = Estilos.NARANJA;
+                trackColor = Estilos.DURAZNO_OSCURO;
+            }
+
+            @Override
+            protected JButton createDecreaseButton(int orientation) {
+                return crearBotonVacio();
+            }
+
+            @Override
+            protected JButton createIncreaseButton(int orientation) {
+                return crearBotonVacio();
+            }
+
+            private JButton crearBotonVacio() {
+                JButton boton = new JButton();
+                boton.setPreferredSize(new Dimension(0, 0));
+                return boton;
+            }
+        };
     }
 
     private JButton crearBotonMenu(String texto) {
@@ -273,7 +308,6 @@ public class FrmEstadoDetalle extends JFrame {
     private JPanel crearTarjetaEspecie(String titulo, String descripcion, String rutaImagen) {
         JPanel tarjeta = new JPanel(new BorderLayout(18, 0));
         tarjeta.setBackground(COLOR_FONDO_DURAZNO);
-        tarjeta.setMaximumSize(new Dimension(650, 115));
         tarjeta.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel lblFoto = new JLabel("Sin foto", SwingConstants.CENTER);
@@ -304,14 +338,8 @@ public class FrmEstadoDetalle extends JFrame {
         lblNombre.setForeground(new Color(30, 25, 20));
         lblNombre.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JTextArea txtDesc = new JTextArea(descripcion);
-        txtDesc.setEditable(false);
-        txtDesc.setLineWrap(true);
-        txtDesc.setWrapStyleWord(true);
-        txtDesc.setOpaque(false);
-        txtDesc.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        txtDesc.setForeground(new Color(35, 30, 25));
-        txtDesc.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // Texto de solo lectura (JLabel): sin cursor ni selección, no parece editable
+        JLabel txtDesc = Estilos.crearTextoLectura(descripcion, 440, 14);
 
         pnlTexto.add(lblNombre);
         pnlTexto.add(Box.createRigidArea(new Dimension(0, 6)));
@@ -319,6 +347,8 @@ public class FrmEstadoDetalle extends JFrame {
 
         tarjeta.add(lblFoto, BorderLayout.WEST);
         tarjeta.add(pnlTexto, BorderLayout.CENTER);
+        // El alto de la tarjeta se ajusta al texto
+        tarjeta.setMaximumSize(new Dimension(650, tarjeta.getPreferredSize().height));
         return tarjeta;
     }
 
@@ -327,7 +357,6 @@ public class FrmEstadoDetalle extends JFrame {
         bloque.setLayout(new BoxLayout(bloque, BoxLayout.Y_AXIS));
         bloque.setOpaque(false);
         bloque.setAlignmentX(Component.LEFT_ALIGNMENT);
-        bloque.setMaximumSize(new Dimension(650, 260));
 
         JLabel lblSub = new JLabel(titulo);
         Font f = new Font("SansSerif", Font.BOLD, 18);
@@ -337,18 +366,14 @@ public class FrmEstadoDetalle extends JFrame {
         lblSub.setForeground(new Color(30, 25, 20));
         lblSub.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JTextArea area = new JTextArea(cuerpo);
-        area.setEditable(false);
-        area.setLineWrap(true);
-        area.setWrapStyleWord(true);
-        area.setOpaque(false);
-        area.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        area.setForeground(new Color(35, 30, 25));
-        area.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // Texto de solo lectura (JLabel): sin cursor ni selección, no parece editable
+        JLabel area = Estilos.crearTextoLectura(cuerpo, 620, 15);
 
         bloque.add(lblSub);
         bloque.add(Box.createRigidArea(new Dimension(0, 8)));
         bloque.add(area);
+        // El alto del bloque se ajusta al texto
+        bloque.setMaximumSize(new Dimension(650, bloque.getPreferredSize().height));
         return bloque;
     }
 

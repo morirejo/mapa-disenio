@@ -91,7 +91,7 @@ public class FrmAdmin extends JFrame {
         lblRegion.setForeground(new Color(34, 78, 44));
 
         cmbRegiones = new JComboBox<>(new String[]{
-            "Región Norte", "Región Centro", "Región Sur", "Región Este"
+            "Región Norte", "Región Centro", "Región Sur", "Región Península"
         });
         cmbRegiones.setFont(new Font("SansSerif", Font.PLAIN, 14));
         cmbRegiones.setPreferredSize(new Dimension(220, 32));
